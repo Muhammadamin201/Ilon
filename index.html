@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>🐍 Snake Game | Klassik Ilon O'yini</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a472a 0%, #2d5a3b 50%, #1a472a 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Press Start 2P', 'Courier New', monospace;
+            padding: 20px;
+        }
+
+        /* Game Container */
+        .game-container {
+            background: linear-gradient(145deg, #0d2b1a, #163a24);
+            border-radius: 40px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+            border: 2px solid #ffd700;
+        }
+
+        /* Header */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px 25px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 60px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+            padding: 8px 20px;
+            border-radius: 50px;
+            box-shadow: inset 0 2px 3px rgba(0,0,0,0.5), 0 2px 0 rgba(255,255,255,0.1);
+        }
+
+        .score-box span {
+            color: #ffd700;
+            font-size: 14px;
+            letter-spacing: 2px;
+        }
+
+        .score-box .score-value {
+            color: #ff6b35;
+            font-size: 28px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .best-box {
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+            padding: 8px 20px;
+            border-radius: 50px;
+        }
+
+        .best-box span {
+            color: #ffd700;
+            font-size: 14px;
+        }
+
+        .best-box .best-value {
+            color: #4ecdc4;
+            font-size: 28px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        /* Canvas */
+        .canvas-wrapper {
+            background: #0a1f12;
+            border-radius: 20px;
+            padding: 10px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 10px 20px rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border-radius: 12px;
+            box-shadow: 0 0 0 2px #ffd700;
+            cursor: pointer;
+            background-color: #0d2b1a;
+        }
+
+        /* Controls */
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, #2d2d2d, #1a1a1a);
+            border: none;
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            font-size: 32px;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            box-shadow: 0 5px 0 #0a0a0a;
+            color: #ffd700;
+        }
+
+        .control-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #0a0a0a;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #ff6b35, #ff4757);
+            width: auto;
+            padding: 0 25px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* Mobile controls */
+        .touch-controls {
+            margin-top: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .touch-row {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .touch-btn {
+            background: rgba(0,0,0,0.5);
+            border: 2px solid #ffd700;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.1s;
+            color: #ffd700;
+            backdrop-filter: blur(5px);
+        }
+
+        .touch-btn:active {
+            background: #ffd700;
+            color: #1a472a;
+            transform: scale(0.95);
+        }
+
+        /* Game Status */
+        .game-status {
+            text-align: center;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 50px;
+            color: #ffd700;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        /* Instructions */
+        .instructions {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            text-align: center;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .instructions i {
+            margin: 0 5px;
+            color: #ffd700;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a472a, #2d5a3b);
+            border: 3px solid #ffd700;
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            max-width: 400px;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .modal-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+        }
+
+        .modal h2 {
+            color: #ffd700;
+            margin-bottom: 15px;
+        }
+
+        .modal p {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .modal .final-score {
+            font-size: 36px;
+            font-weight: bold;
+            color: #ff6b35;
+            margin: 15px 0;
+        }
+
+        .modal-btn {
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(255,215,0,0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 10px;
+            }
+            
+            .control-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 24px;
+            }
+            
+            .touch-btn {
+                width: 65px;
+                height: 65px;
+                font-size: 32px;
+            }
+            
+            .score-box .score-value,
+            .best-box .best-value {
+                font-size: 22px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            canvas {
+                width: 100%;
+                height: auto;
+            }
+            
+            .touch-btn {
+                width: 55px;
+                height: 55px;
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="score-box">
+                <span>🐍 BALL</span>
+                <span class="score-value" id="score">0</span>
+            </div>
+            <div class="best-box">
+                <span>🏆 REKORD</span>
+                <span class="best-value" id="bestScore">0</span>
+            </div>
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="gameCanvas" width="500" height="500"></canvas>
+        </div>
+
+        <!-- Desktop Controls -->
+        <div class="controls">
+            <button class="control-btn" onclick="changeDirection('UP')">⬆️</button>
+            <button class="control-btn" onclick="changeDirection('LEFT')">⬅️</button>
+            <button class="control-btn" onclick="changeDirection('DOWN')">⬇️</button>
+            <button class="control-btn" onclick="changeDirection('RIGHT')">➡️</button>
+            <button class="control-btn restart-btn" onclick="resetGame()">🔄 Yangi</button>
+        </div>
+
+        <!-- Mobile Touch Controls -->
+        <div class="touch-controls">
+            <div class="touch-row">
+                <button class="touch-btn" onclick="changeDirection('UP')">▲</button>
+            </div>
+            <div class="touch-row">
+                <button class="touch-btn" onclick="changeDirection('LEFT')">◀</button>
+                <button class="touch-btn" onclick="changeDirection('DOWN')">▼</button>
+                <button class="touch-btn" onclick="changeDirection('RIGHT')">▶</button>
+            </div>
+        </div>
+
+        <div class="game-status" id="gameStatus">
+            🎮 O'yin davom etmoqda | ⬆️⬇️⬅️➡️ bilan boshqaring
+        </div>
+
+        <div class="instructions">
+            <i>🎯 Yemoq</i> 🍎 → Ilon o'sadi <br>
+            <i>⚠️ Devor yoki o'z tanasiga urilish → O'yin tugaydi</i>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameOverModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-icon">🐍💀</div>
+            <h2>O'YIN TUGADI!</h2>
+            <p>Sizning natijangiz:</p>
+            <div class="final-score" id="finalScore">0</div>
+            <button class="modal-btn" onclick="resetGame(), closeModal()">🔄 Qayta o'ynash</button>
+        </div>
+    </div>
+
+    <script>
+        // Game Configuration
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game variables
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        
+        let snake = [
+            {x: 10, y: 10}
+        ];
+        let direction = 'RIGHT';
+        let newDirection = 'RIGHT';
+        let food = {};
+        let score = 0;
+        let bestScore = localStorage.getItem('snakeBestScore') || 0;
+        let gameRunning = true;
+        let gameLoop;
+        
+        // Speed (ms per frame)
+        let gameSpeed = 100;
+        
+        // Set best score display
+        document.getElementById('bestScore').innerText = bestScore;
+        
+        // Initialize game
+        function init() {
+            generateFood();
+            updateScore();
+            draw();
+            startGame();
+        }
+        
+        // Start game loop
+        function startGame() {
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(gameTick, gameSpeed);
+        }
+        
+        // Game tick
+        function gameTick() {
+            if (!gameRunning) return;
+            moveSnake();
+            checkCollision();
+            draw();
+        }
+        
+        // Move snake
+        function moveSnake() {
+            direction = newDirection;
+            
+            const head = {...snake[0]};
+            
+            switch(direction) {
+                case 'UP': head.y--; break;
+                case 'DOWN': head.y++; break;
+                case 'LEFT': head.x--; break;
+                case 'RIGHT': head.x++; break;
+            }
+            
+            snake.unshift(head);
+            
+            // Check if food eaten
+            if (head.x === food.x && head.y === food.y) {
+                score++;
+                updateScore();
+                generateFood();
+                // Increase speed slightly every 5 points
+                if (score % 5 === 0 && gameSpeed > 60) {
+                    gameSpeed -= 2;
+                    startGame();
+                }
+            } else {
+                snake.pop();
+            }
+        }
+        
+        // Generate random food position
+        function generateFood() {
+            let newFood;
+            let validPosition = false;
+            
+            while (!validPosition) {
+                newFood = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+                
+                validPosition = true;
+                // Check if food spawns on snake
+                for (let segment of snake) {
+                    if (segment.x === newFood.x && segment.y === newFood.y) {
+                        validPosition = false;
+                        break;
+                    }
+                }
+            }
+            
+            food = newFood;
+        }
+        
+        // Check collisions
+        function checkCollision() {
+            const head = snake[0];
+            
+            // Wall collision
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                gameOver();
+                return;
+            }
+            
+            // Self collision
+            for (let i = 1; i < snake.length; i++) {
+                if (head.x === snake[i].x && head.y === snake[i].y) {
+                    gameOver();
+                    return;
+                }
+            }
+        }
+        
+        // Game over
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameLoop);
+            
+            // Update best score
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('snakeBestScore', bestScore);
+                document.getElementById('bestScore').innerText = bestScore;
+            }
+            
+            document.getElementById('finalScore').innerText = score;
+            document.getElementById('gameOverModal').classList.add('show');
+            document.getElementById('gameStatus').innerHTML = '💀 O\'yin tugadi! Yangi o\'yin boshlang 💀';
+        }
+        
+        // Reset game
+        function resetGame() {
+            // Reset variables
+            snake = [{x: 10, y: 10}];
+            direction = 'RIGHT';
+            newDirection = 'RIGHT';
+            score = 0;
+            gameRunning = true;
+            gameSpeed = 100;
+            
+            updateScore();
+            generateFood();
+            
+            // Restart game loop
+            if (gameLoop) clearInterval(gameLoop);
+            gameLoop = setInterval(gameTick, gameSpeed);
+            
+            draw();
+            document.getElementById('gameStatus').innerHTML = '🎮 O\'yin davom etmoqda | ⬆️⬇️⬅️➡️ bilan boshqaring';
+        }
+        
+        // Update score display
+        function updateScore() {
+            document.getElementById('score').innerText = score;
+        }
+        
+        // Change direction
+        function changeDirection(newDir) {
+            if (!gameRunning) return;
+            
+            // Prevent 180-degree turns
+            if (newDir === 'UP' && direction === 'DOWN') return;
+            if (newDir === 'DOWN' && direction === 'UP') return;
+            if (newDir === 'LEFT' && direction === 'RIGHT') return;
+            if (newDir === 'RIGHT' && direction === 'LEFT') return;
+            
+            newDirection = newDir;
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('gameOverModal').classList.remove('show');
+        }
+        
+        // Draw everything
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#0d2b1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(255,215,0,0.1)';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * gridSize, 0);
+                ctx.lineTo(i * gridSize, canvas.height);
+                ctx.stroke();
+                ctx.moveTo(0, i * gridSize);
+                ctx.lineTo(canvas.width, i * gridSize);
+                ctx.stroke();
+            }
+            
+            // Draw food
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#ff4757';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2, food.y * gridSize + gridSize/2, gridSize/2 - 2, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Food shine
+            ctx.fillStyle = '#ff6b6b';
+            ctx.beginPath();
+            ctx.arc(food.x * gridSize + gridSize/2 - 2, food.y * gridSize + gridSize/2 - 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+            
+            // Draw snake
+            for (let i = 0; i < snake.length; i++) {
+                const segment = snake[i];
+                const x = segment.x * gridSize;
+                const y = segment.y * gridSize;
+                
+                // Gradient for snake body
+                const gradient = ctx.createLinearGradient(x, y, x + gridSize, y + gridSize);
+                if (i === 0) {
+                    gradient.addColorStop(0, '#2ecc71');
+                    gradient.addColorStop(1, '#27ae60');
+                } else {
+                    gradient.addColorStop(0, '#27ae60');
+                    gradient.addColorStop(1, '#1e8449');
+                }
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x + 1, y + 1, gridSize - 2, gridSize - 2);
+                
+                // Draw eyes on head
+                if (i === 0) {
+                    ctx.fillStyle = 'white';
+                    const eyeSize = 4;
+                    if (direction === 'RIGHT') {
+                        ctx.fillRect(x + gridSize - 8, y + 5, eyeSize, eyeSize);
+                        ctx.fillRect(x + gridSize - 8, y + gridSize - 9, eyeSize, eyeSize);
+                    } else if (direction === 'LEFT') {
+                        ctx.fillRect(x + 4, y + 5, eyeSize, eyeSize);
+                        ctx.fillRect(x + 4, y + gridSize - 9, eyeSize, eyeSize);
+                    } else if (direction === 'UP') {
+                        ctx.fillRect(x + 5, y + 4, eyeSize, eyeSize);
+                        ctx.fillRect(x + gridSize - 9, y + 4, eyeSize, eyeSize);
+                    } else {
+                        ctx.fillRect(x + 5, y + gridSize - 8, eyeSize, eyeSize);
+                        ctx.fillRect(x + gridSize - 9, y + gridSize - 8, eyeSize, eyeSize);
+                    }
+                    
+                    ctx.fillStyle = '#1a1a1a';
+                    if (direction === 'RIGHT') {
+                        ctx.fillRect(x + gridSize - 7, y + 6, 2, 2);
+                        ctx.fillRect(x + gridSize - 7, y + gridSize - 8, 2, 2);
+                    } else if (direction === 'LEFT') {
+                        ctx.fillRect(x + 5, y + 6, 2, 2);
+                        ctx.fillRect(x + 5, y + gridSize - 8, 2, 2);
+                    } else if (direction === 'UP') {
+                        ctx.fillRect(x + 6, y + 5, 2, 2);
+                        ctx.fillRect(x + gridSize - 8, y + 5, 2, 2);
+                    } else {
+                        ctx.fillRect(x + 6, y + gridSize - 7, 2, 2);
+                        ctx.fillRect(x + gridSize - 8, y + gridSize - 7, 2, 2);
+                    }
+                }
+            }
+            
+            // Draw score on canvas
+            ctx.font = 'bold 20px "Courier New", monospace';
+            ctx.fillStyle = '#ffd700';
+            ctx.shadowBlur = 0;
+            ctx.fillText(`🐍 ${score}`, 10, 35);
+        }
+        
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            switch(e.key) {
+                case 'ArrowUp': changeDirection('UP'); break;
+                case 'ArrowDown': changeDirection('DOWN'); break;
+                case 'ArrowLeft': changeDirection('LEFT'); break;
+                case 'ArrowRight': changeDirection('RIGHT'); break;
+                case ' ': resetGame(); break;
+                case 'r': resetGame(); break;
+            }
+        });
+        
+        // Prevent page scroll with arrow keys
+        window.addEventListener('keydown', function(e) {
+            if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+            }
+        });
+        
+        // Touch swipe support for mobile
+        let touchStart = null;
+        
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const rect = canvas.getBoundingClientRect();
+            touchStart = {
+                x: e.touches[0].clientX - rect.left,
+                y: e.touches[0].clientY - rect.top
+            };
+        });
+        
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            if (!touchStart) return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const touchEnd = {
+                x: e.changedTouches[0].clientX - rect.left,
+                y: e.changedTouches[0].clientY - rect.top
+            };
+            
+            const dx = touchEnd.x - touchStart.x;
+            const dy = touchEnd.y - touchStart.y;
+            
+            if (Math.abs(dx) > Math.abs(dy)) {
+                if (dx > 0) changeDirection('RIGHT');
+                else changeDirection('LEFT');
+            } else {
+                if (dy > 0) changeDirection('DOWN');
+                else changeDirection('UP');
+            }
+            
+            touchStart = null;
+        });
+        
+        // Start game
+        init();
+    </script>
+</body>
+</html>
